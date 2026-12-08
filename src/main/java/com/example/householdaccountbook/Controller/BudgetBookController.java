@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.example.householdaccountbook.config.CustomUserDetails;
+import com.example.householdaccountbook.dto.CategoryAmount;
 import com.example.householdaccountbook.entity.BudgetBook;
 import com.example.householdaccountbook.entity.Users;
 import com.example.householdaccountbook.repository.BudgetBookRepository;
@@ -208,6 +209,16 @@ public class BudgetBookController {
 	@GetMapping("/category")
 	public String category(Model model, Authentication authentication) {
 		Users loginUser = getLoginUser(authentication);
+		
+		LocalDate now = LocalDate.now();
+		LocalDate startDate = now.withDayOfMonth(1);
+		LocalDate endDate = now.withDayOfMonth(now.lengthOfMonth());
+		
+		List<CategoryAmount> categorySummaries = budgetBookRepository.findCategorySummary(loginUser,startDate,endDate,"支出");
+		
+		model.addAttribute("categorySummaries", categorySummaries);
+		model.addAttribute("currentMonth", now.getYear() + "年" + now.getMonthValue() + "月");
+		
 		return  VIEW_CATEGORY;
 	
 	}

@@ -3,18 +3,66 @@
 	<link
 	      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
 	      rel="stylesheet">
+
 <head>
 <meta charset="UTF-8">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
 <title>わくわく家計簿</title>
 </head>
 <section>
+	<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+
+	<div class="container mt-4">
+	<title>カテゴリ別集計</title>
 	
-	<h2>カテゴリ別集計</h2>
-	<div class="d-flex justify-content-between align-item-center mb-3">
-		<div>
-		<p><a th:href="@{/budgetbook}">一覧へ戻る</a></p>
+	<h2 th:text="${currentMonth} + 'のカテゴリ別支出'"></h2>
 	
+	<!-- データが0件のとき -->
+	<p th:if="${#lists.isEmpty(categorySummaries)}">今月の支出データはありません</p>
+	
+	<!-- データがあるとき：display: flex で左と右を横並びにする -->
+	<div th:unless="${#lists.isEmpty(categorySummaries)}" style="display: flex; align-items: center; gap: 120px; margin: 30px 0;">
+	<div style="width: 300px;">
+		<canvas id="categoryChart"></canvas>
+	</div>
+	
+	<!-- 【右側】カテゴリと金額のリスト（テーブルなし） -->
+	<div style="flex: 1; max-width: 400px;">
+	<div th:each="item: ${categorySummaries}" style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #ddd;">
+	<span th:text="${item.category}"></span>
+	<span th:text="${#numbers.formatInteger(item.totalAmount, 1, 'COMMA')} + '円'"></span>
+	
+	</div>
+	</div>
 		
+</div>	
+<p style="text-align: center;"><a th:href="@{/budgetbook}">一覧へ戻る</a></p>
+
+<script th:inline="javascript" th:unless="${#lists.isEmpty(categorySummaries)}">
+	// 1. JavaのリストをJSの配列として受け取る	
+	const summaries = /*[[${categorySummaries}]]*/ [];
+	
+	const labels = summaries.map(item => item.category);
+	const data = summaries.map(item => item.totalAmount);
+	
+	// 3. 円グラフを描画する
+	const ctx = document.getElementById('categoryChart').getContext('2d');
+	new Chart(ctx, {
+		type: 'pie',
+		data:{
+			labels: labels,
+			datasets: [{
+				data: data,
+				backgroundColor: [
+				'#38b27b', '#4299e1', '#ed8936', '#ecc94b',
+				'#9f7aea', '#f56565', '#4fd1c5', '#a0aec0'
+				]
+			}]
+		}
+	});
+
+</script>
+</section>	
+
 		
-</section>
 </html>
